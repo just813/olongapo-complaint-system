@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olongapo City Complaint System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #f5f7fa; min-height: 100vh; padding: 0; }
+        .header { background: #2563eb; color: white; padding: 24px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .header-content { max-width: 1200px; margin: 0 auto; }
+        .header h1 { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+        .header p { font-size: 14px; opacity: 0.9; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 32px 20px; }
+        .nav { background: white; border-radius: 12px; padding: 8px; margin-bottom: 24px; display: flex; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex-wrap: wrap; }
+        .nav-btn { background: none; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 15px; color: #64748b; font-weight: 500; transition: all 0.2s; }
+        .nav-btn:hover { background: #f1f5f9; color: #2563eb; }
+        .nav-btn.active { background: #2563eb; color: white; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .form-row { margin-bottom: 20px; }
+        .form-row label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #334155; }
+        .form-row input, .form-row select, .form-row textarea { width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 15px; color: #1e293b; transition: all 0.2s; }
+        .form-row input:focus, .form-row select:focus, .form-row textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        .form-row textarea { resize: vertical; min-height: 100px; font-family: inherit; }
+        .city-badge { background: #eff6ff; color: #2563eb; padding: 10px 12px; border-radius: 8px; font-weight: 500; display: inline-block; }
+        .btn { background: #2563eb; color: white; padding: 11px 24px; border: none; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 500; transition: all 0.2s; }
+        .btn:hover { background: #1d4ed8; transform: translateY(-1px); }
+        .btn-secondary { background: #64748b; }
+        .btn-secondary:hover { background: #475569; }
+        .btn-danger { background: #ef4444; font-size: 14px; padding: 8px 16px; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-success { background: #10b981; font-size: 14px; padding: 8px 16px; }
+        .btn-success:hover { background: #059669; }
+        .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .complaint { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 16px; transition: all 0.2s; }
+        .complaint:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-color: #cbd5e1; }
+        .complaint-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+        .complaint-id { font-size: 18px; font-weight: 600; color: #2563eb; }
+        .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+        .badge { padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; }
+        .badge-location { background: #eff6ff; color: #2563eb; }
+        .badge-pending { background: #fef3c7; color: #92400e; }
+        .badge-progress { background: #dbeafe; color: #1e40af; }
+        .badge-resolved { background: #d1fae5; color: #065f46; }
+        .complaint-info { font-size: 14px; color: #64748b; margin: 8px 0; }
+        .complaint-info strong { color: #334155; font-weight: 500; }
+        .complaint-desc { background: #f8fafc; padding: 12px; border-radius: 8px; margin: 12px 0; font-size: 14px; color: #475569; line-height: 1.6; border-left: 3px solid #2563eb; }
+        .complaint-time { font-size: 12px; color: #94a3b8; margin-top: 12px; }
+        .actions { display: flex; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px dashed #e2e8f0; flex-wrap: wrap; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat { background: white; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .stat-num { font-size: 32px; font-weight: 700; color: #1e293b; }
+        .stat-label { font-size: 13px; color: #64748b; margin-top: 4px; font-weight: 500; }
+        .stat.pending { border-left: 4px solid #f59e0b; }
+        .stat.progress { border-left: 4px solid #3b82f6; }
+        .stat.resolved { border-left: 4px solid #10b981; }
+        .stat.total { border-left: 4px solid #6366f1; }
+        .empty { text-align: center; padding: 60px 20px; color: #94a3b8; }
+        .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+        .alert { padding: 14px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; }
+        .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+        .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .login-box { max-width: 400px; margin: 60px auto; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); backdrop-filter: blur(2px); }
+        .modal.active { display: flex; align-items: center; justify-content: center; }
+        .modal-content { background: white; padding: 28px; border-radius: 16px; max-width: 400px; width: 90%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .modal-content h3 { margin-bottom: 20px; color: #1e293b; font-size: 20px; }
+        .modal-btns { display: flex; gap: 10px; margin-top: 24px; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+        @media (max-width: 640px) { 
+            .complaint-top { flex-direction: column; align-items: flex-start; }
+            .modal-btns { flex-direction: column; }
+            .modal-btns button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>🏛️ Olongapo City Complaint System</h1>
+            <p>Submit and track public complaints</p>
+        </div>
+    </div>
+    <div class="container">
+        <div id="citizen-view">
+            <div class="nav">
+                <button class="nav-btn active" onclick="switchTab('submit')">Submit Complaint</button>
+                <button class="nav-btn" onclick="switchTab('view')">Track Complaints</button>
+                <button class="nav-btn" onclick="showGovLogin()">Government Login</button>
+            </div>
+            <div id="submit-section" class="section active">
+                <div class="card">
+                    <h2 style="margin-bottom:24px;font-size:20px;color:#1e293b">Submit New Complaint</h2>
+                    <form id="form">
+                        <div class="form-row">
+                            <label>Name (Optional)</label>
+                            <input type="text" id="name" placeholder="Your name">
+                        </div>
+                        <div class="form-row">
+                            <label>City</label>
+                            <div class="city-badge">📍 Olongapo City</div>
+                        </div>
+                        <div class="form-row">
+                            <label>Barangay *</label>
+                            <select id="barangay" required>
+                                <option value="">Select Barangay</option>
+                                <option>ASINAN</option><option>BANICAIN</option><option>BARRETTO</option>
+                                <option>EAST BAJAC-BAJAC</option><option>EAST TAPINAC</option>
+                                <option>GORDON HEIGHTS</option><option>KALAKLAN</option><option>KALALAKE</option>
+                                <option>NEW CABALAN</option><option>NEW ILALIM</option><option>NEW KABABAE</option>
+                                <option>NEW KALALAKE</option><option>OLD CABALAN</option><option>PAG-ASA</option>
+                                <option>STA. RITA</option><option>WEST BAJAC-BAJAC</option><option>WEST TAPINAC</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label>Street Name / Address *</label>
+                            <input type="text" id="street" placeholder="e.g., Rizal Avenue" required>
+                        </div>
+                        <div class="form-row">
+                            <label>How long has this been a problem? *</label>
+                            <input type="text" id="duration" placeholder="e.g., 2 days, 1 week" required>
+                        </div>
+                        <div class="form-row">
+                            <label>Describe the problem *</label>
+                            <textarea id="desc" placeholder="Please provide details about the issue..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn">Submit Complaint</button>
+                    </form>
+                </div>
+            </div>
+            <div id="view-section" class="section">
+                <h2 style="margin-bottom:20px;font-size:20px;color:#1e293b">Track Complaints</h2>
+                <div class="card">
+                    <div class="filters">
+                        <div class="form-row" style="margin:0">
+                            <label>Filter by Barangay</label>
+                            <select id="fb" onchange="showPublic()">
+                                <option value="">All Barangays</option>
+                                <option>ASINAN</option><option>BANICAIN</option><option>BARRETTO</option>
+                                <option>EAST BAJAC-BAJAC</option><option>EAST TAPINAC</option>
+                                <option>GORDON HEIGHTS</option><option>KALAKLAN</option><option>KALALAKE</option>
+                                <option>NEW CABALAN</option><option>NEW ILALIM</option><option>NEW KABABAE</option>
+                                <option>NEW KALALAKE</option><option>OLD CABALAN</option><option>PAG-ASA</option>
+                                <option>STA. RITA</option><option>WEST BAJAC-BAJAC</option><option>WEST TAPINAC</option>
+                            </select>
+                        </div>
+                        <div class="form-row" style="margin:0">
+                            <label>Filter by Status</label>
+                            <select id="fs" onchange="showPublic()">
+                                <option value="">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="in-progress">In Progress</option>
+                                <option value="resolved">Resolved</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div id="publicList"></div>
+            </div>
+        </div>
+        <div id="gov-login" class="section">
+            <div class="login-box">
+                <div class="card">
+                    <h2 style="text-align:center;margin-bottom:24px;font-size:22px;color:#1e293b">Government Login</h2>
+                    <div id="err" class="alert alert-error" style="display:none"></div>
+                    <form id="loginForm">
+                        <div class="form-row">
+                            <label>Username</label>
+                            <input type="text" id="user" required>
+                        </div>
+                        <div class="form-row">
+                            <label>Password</label>
+                            <input type="password" id="pass" required>
+                        </div>
+                        <button type="submit" class="btn" style="width:100%">Login</button>
+                        <button type="button" class="btn btn-secondary" style="width:100%;margin-top:10px" onclick="showCitizen()">Back to Public View</button>
+                    </form>
+                    <p style="margin-top:20px;font-size:12px;color:#94a3b8;text-align:center">Contact administrator for credentials</p>
+                </div>
+            </div>
+        </div>
+        <div id="gov-dash" class="section">
+            <div class="top-bar">
+                <h2 style="font-size:22px;color:#1e293b">Government Dashboard</h2>
+                <button class="btn btn-danger" onclick="logout()">Logout</button>
+            </div>
+            <div class="stats">
+                <div class="stat pending">
+                    <div class="stat-num" id="sp">0</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+                <div class="stat progress">
+                    <div class="stat-num" id="si">0</div>
+                    <div class="stat-label">In Progress</div>
+                </div>
+                <div class="stat resolved">
+                    <div class="stat-num" id="sr">0</div>
+                    <div class="stat-label">Resolved</div>
+                </div>
+                <div class="stat total">
+                    <div class="stat-num" id="st">0</div>
+                    <div class="stat-label">Total</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="filters">
+                    <div class="form-row" style="margin:0">
+                        <label>Filter by Barangay</label>
+                        <select id="gfb" onchange="showGov()">
+                            <option value="">All Barangays</option>
+                            <option>ASINAN</option><option>BANICAIN</option><option>BARRETTO</option>
+                            <option>EAST BAJAC-BAJAC</option><option>EAST TAPINAC</option>
+                            <option>GORDON HEIGHTS</option><option>KALAKLAN</option><option>KALALAKE</option>
+                            <option>NEW CABALAN</option><option>NEW ILALIM</option><option>NEW KABABAE</option>
+                            <option>NEW KALALAKE</option><option>OLD CABALAN</option><option>PAG-ASA</option>
+                            <option>STA. RITA</option><option>WEST BAJAC-BAJAC</option><option>WEST TAPINAC</option>
+                        </select>
+                    </div>
+                    <div class="form-row" style="margin:0">
+                        <label>Filter by Status</label>
+                        <select id="gfs" onchange="showGov()">
+                            <option value="">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="resolved">Resolved</option>
+                        </select>
+                    </div>
+                    <div class="form-row" style="margin:0">
+                        <label>Sort By</label>
+                        <select id="sort" onchange="showGov()">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="status">By Status</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div id="govList"></div>
+        </div>
+    </div>
+    <div id="smodal" class="modal">
+        <div class="modal-content">
+            <h3>Update Complaint Status</h3>
+            <div class="form-row">
+                <label>New Status</label>
+                <select id="ms">
+                    <option value="pending">Pending</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                </select>
+            </div>
+            <div class="modal-btns">
+                <button class="btn" onclick="updateStatus()">Update Status</button>
+                <button class="btn btn-secondary" onclick="closeM()">Cancel</button>
+            </div>
+        </div>
+    </div>
+    <div id="dmodal" class="modal">
+        <div class="modal-content">
+            <h3>Delete Complaint</h3>
+            <p style="margin-bottom:20px;color:#64748b;line-height:1.5">Are you sure you want to delete this complaint? This action cannot be undone.</p>
+            <div class="modal-btns">
+                <button class="btn btn-danger" onclick="delComplaint()">Delete Complaint</button>
+                <button class="btn btn-secondary" onclick="closeM()">Cancel</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        let data=[];let nid=1;let cid=null;
+        const accts=[{u:'olongapo_admin',p:'olongapo2024!',c:'Olongapo City'},{u:'manila_admin',p:'manila2024!',c:'Manila'}];
+        function init(){const s=localStorage.getItem('oc');const si=localStorage.getItem('oci');if(s){data=JSON.parse(s);nid=parseInt(si)||1;}if(!data.length){data=[{id:1,name:"Maria Santos",barangay:"BARRETTO",street:"Rizal Ave",city:"Olongapo City",duration:"1 week",description:"Street lights not working along the main road. This has been causing safety concerns for residents walking at night.",status:"pending",timestamp:Date.now()-86400000},{id:2,name:"",barangay:"KALAKLAN",street:"23rd Street",city:"Olongapo City",duration:"3 days",description:"Overflowing garbage bins at the street corner. The smell is affecting nearby houses and attracting pests.",status:"in-progress",timestamp:Date.now()-172800000}];nid=3;save();}showCitizen();}
+        function save(){localStorage.setItem('oc',JSON.stringify(data));localStorage.setItem('oci',nid);}
+        function switchTab(t){document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));event.target.classList.add('active');document.querySelectorAll('#citizen-view .section').forEach(x=>x.classList.remove('active'));document.getElementById(t+'-section').classList.add('active');if(t==='view')showPublic();}
+        function showGovLogin(){document.getElementById('citizen-view').style.display='none';document.getElementById('gov-login').classList.add('active');}
+        function showCitizen(){document.getElementById('citizen-view').style.display='block';document.getElementById('gov-login').classList.remove('active');document.getElementById('gov-dash').classList.remove('active');document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));document.querySelector('.nav-btn').classList.add('active');document.querySelectorAll('#citizen-view .section').forEach(x=>x.classList.remove('active'));document.getElementById('submit-section').classList.add('active');}
+        function logout(){showCitizen();}
+        document.getElementById('loginForm').addEventListener('submit',function(e){e.preventDefault();const u=document.getElementById('user').value;const p=document.getElementById('pass').value;const a=accts.find(x=>x.u===u&&x.p===p);if(a){document.getElementById('citizen-view').style.display='none';document.getElementById('gov-login').classList.remove('active');document.getElementById('gov-dash').classList.add('active');document.querySelector('#gov-dash h2').textContent='Government Dashboard - '+a.c;stats();showGov();this.reset();document.getElementById('err').style.display='none';}else{document.getElementById('err').textContent='Invalid username or password. Please try again.';document.getElementById('err').style.display='block';}});
+        document.getElementById('form').addEventListener('submit',function(e){e.preventDefault();const c={id:nid++,name:document.getElementById('name').value,barangay:document.getElementById('barangay').value,street:document.getElementById('street').value,city:"Olongapo City",duration:document.getElementById('duration').value,description:document.getElementById('desc').value,status:'pending',timestamp:Date.now()};data.push(c);save();const a=document.createElement('div');a.className='alert alert-success';a.textContent='✓ Complaint submitted successfully! Your tracking ID is #'+c.id+'. You can view its status in the "Track Complaints" tab.';this.insertBefore(a,this.firstChild);setTimeout(()=>a.remove(),8000);this.reset();});
+        function stats(){document.getElementById('sp').textContent=data.filter(x=>x.status==='pending').length;document.getElementById('si').textContent=data.filter(x=>x.status==='in-progress').length;document.getElementById('sr').textContent=data.filter(x=>x.status==='resolved').length;document.getElementById('st').textContent=data.length;}
+        function badge(s){if(s==='pending')return '<span class="badge badge-pending">⏳ Pending</span>';if(s==='in-progress')return '<span class="badge badge-progress">🔄 In Progress</span>';return '<span class="badge badge-resolved">✅ Resolved</span>';}
+        function openS(id){cid=id;document.getElementById('ms').value=data.find(x=>x.id===id).status;document.getElementById('smodal').classList.add('active');}
+        function openD(id){cid=id;document.getElementById('dmodal').classList.add('active');}
+        function closeM(){document.getElementById('smodal').classList.remove('active');document.getElementById('dmodal').classList.remove('active');cid=null;}
+        function updateStatus(){const c=data.find(x=>x.id===cid);if(c){c.status=document.getElementById('ms').value;save();closeM();stats();showGov();}}
+        function delComplaint(){data=data.filter(x=>x.id!==cid);save();closeM();stats();showGov();}
+        function showPublic(){const l=document.getElementById('publicList');const fb=document.getElementById('fb').value;const fs=document.getElementById('fs').value;let f=data.filter(x=>(!fb||x.barangay===fb)&&(!fs||x.status===fs));if(!f.length){l.innerHTML='<div class="empty"><div class="empty-icon">📭</div><h3 style="color:#64748b;font-weight:500">No complaints found</h3><p style="margin-top:8px;font-size:14px">Try adjusting your filters or be the first to submit a complaint.</p></div>';return;}f.sort((a,b)=>b.timestamp-a.timestamp);l.innerHTML=f.map(c=>'<div class="complaint"><div class="complaint-top"><div class="complaint-id">#'+c.id+'</div><div class="badges"><span class="badge badge-location">'+c.barangay+'</span>'+badge(c.status)+'</div></div><div class="complaint-info"><strong>Location:</strong> '+c.street+', '+c.barangay+', Olongapo City</div><div class="complaint-info"><strong>Duration:</strong> '+c.duration+'</div><div class="complaint-desc">'+c.description+'</div><div class="complaint-time">Submitted '+new Date(c.timestamp).toLocaleString()+'</div></div>').join('');}
+        function showGov(){const l=document.getElementById('govList');const fb=document.getElementById('gfb').value;const fs=document.getElementById('gfs').value;const so=document.getElementById('sort').value;let f=data.filter(x=>(!fb||x.barangay===fb)&&(!fs||x.status===fs));if(!f.length){l.innerHTML='<div class="empty"><div class="empty-icon">📭</div><h3 style="color:#64748b;font-weight:500">No complaints found</h3><p style="margin-top:8px;font-size:14px">Try adjusting your filters.</p></div>';return;}if(so==='newest')f.sort((a,b)=>b.timestamp-a.timestamp);else if(so==='oldest')f.sort((a,b)=>a.timestamp-b.timestamp);else f.sort((a,b)=>{const o={'pending':1,'in-progress':2,'resolved':3};return o[a.status]-o[b.status];});l.innerHTML=f.map(c=>'<div class="complaint"><div class="complaint-top"><div class="complaint-id">#'+c.id+'</div><div class="badges"><span class="badge badge-location">'+c.barangay+'</span>'+badge(c.status)+'</div></div>'+(c.name?'<div class="complaint-info"><strong>Submitted by:</strong> '+c.name+'</div>':'<div class="complaint-info"><strong>Submitted by:</strong> Anonymous</div>')+'<div class="complaint-info"><strong>Location:</strong> '+c.street+', '+c.barangay+', Olongapo City</div><div class="complaint-info"><strong>Duration:</strong> '+c.duration+'</div><div class="complaint-desc">'+c.description+'</div><div class="complaint-time">Submitted '+new Date(c.timestamp).toLocaleString()+'</div><div class="actions"><button class="btn btn-success" onclick="openS('+c.id+')">Update Status</button><button class="btn btn-danger" onclick="openD('+c.id+')">Delete</button></div></div>').join('');}
+        init();
+    </script>
+</body>
+</html>
